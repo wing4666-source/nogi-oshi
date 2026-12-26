@@ -1,0 +1,516 @@
+<!DOCTYPE html>
+<html lang="ja">
+<head>
+  <meta charset="UTF-8" />
+  <meta name="viewport" content="width=device-width, initial-scale=1.0, viewport-fit=cover" />
+  <meta name="theme-color" content="#742581" />
+  <meta name="mobile-web-app-capable" content="yes" />
+  <meta name="apple-mobile-web-app-capable" content="yes" />
+  <meta name="apple-mobile-web-app-status-bar-style" content="black-translucent" />
+  <meta name="apple-mobile-web-app-title" content="NOGI OSHI" />
+  <title>NOGI OSHI — 乃木坂46 推し活アプリ</title>
+  <link rel="manifest" href="./manifest.json?v=20261226-final4" />
+  <link rel="icon" href="./icon.svg" type="image/svg+xml" />
+  <link rel="icon" href="./icon-192.png" sizes="192x192" type="image/png" />
+  <link rel="apple-touch-icon" href="./icon-192.png" />
+  <link rel="preconnect" href="https://fonts.googleapis.com" />
+  <link rel="preconnect" href="https://fonts.gstatic.com" crossorigin />
+  <link href="https://fonts.googleapis.com/css2?family=Noto+Sans+JP:wght@500;700;800&display=swap" rel="stylesheet" />
+  <link rel="stylesheet" href="./styles.css?v=20261226-final4" />
+</head>
+<body>
+  <div class="app-shell">
+    <!-- Top Header -->
+    <header class="top-header">
+      <div class="header-row">
+        <div class="brand">
+          <div class="brand-mark"><div class="brand-tri"></div></div>
+          <div>
+            <h1 class="brand-title">NOGI OSHI</h1>
+            <div class="brand-sub">乃木坂46 推し活マネージャー</div>
+          </div>
+        </div>
+        <div class="header-actions">
+          <button class="oshi-pill-btn" onclick="openOshiModal()" aria-label="推しメンを設定">
+            <span id="headerOshiDots"></span>
+            <span id="headerOshiText" class="oshi-pill-text">推しメン設定</span>
+          </button>
+          <button class="icon-pill-btn" onclick="openSettingsModal()" aria-label="設定とバックアップ" title="設定・バックアップ">
+            ⚙
+          </button>
+        </div>
+      </div>
+    </header>
+
+    <!-- Main Tab Panels -->
+    <main class="main-content">
+      <section id="panel-home" class="tab-panel active"></section>
+      <section id="panel-schedule" class="tab-panel"></section>
+      <section id="panel-tickets" class="tab-panel"></section>
+      <section id="panel-media" class="tab-panel"></section>
+      <section id="panel-oshikatsu" class="tab-panel"></section>
+    </main>
+
+    <!-- Bottom Navigation (5 Tabs) -->
+    <nav class="bottom-nav" aria-label="メインメニュー">
+      <button class="nav-btn active" data-tab="home">
+        <svg class="nav-icon" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2.1" stroke-linecap="round" stroke-linejoin="round">
+          <path d="M3 10.5 12 3l9 7.5"/><path d="M5 9.5V20a1 1 0 0 0 1 1h12a1 1 0 0 0 1-1V9.5"/>
+        </svg>
+        <span>ホーム</span>
+      </button>
+      <button class="nav-btn" data-tab="schedule">
+        <svg class="nav-icon" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2.1" stroke-linecap="round" stroke-linejoin="round">
+          <rect x="3" y="4" width="18" height="18" rx="3"/><path d="M16 2v4M8 2v4M3 10h18"/>
+        </svg>
+        <span>スケジュール</span>
+      </button>
+      <button class="nav-btn" data-tab="tickets">
+        <span class="nav-dot"></span>
+        <svg class="nav-icon" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2.1" stroke-linecap="round" stroke-linejoin="round">
+          <path d="M2 9a2 2 0 0 1 2-2h16a2 2 0 0 1 2 2v2a2 2 0 0 0 0 4v2a2 2 0 0 1-2 2H4a2 2 0 0 1-2-2v-2a2 2 0 0 0 0-4V9z"/>
+          <path d="M13 7v10"/>
+        </svg>
+        <span>チケット</span>
+      </button>
+      <button class="nav-btn" data-tab="media">
+        <svg class="nav-icon" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2.1" stroke-linecap="round" stroke-linejoin="round">
+          <rect x="2" y="4" width="20" height="16" rx="3"/><polygon points="10 8.5 16 12 10 15.5 10 8.5" fill="currentColor" stroke="none"/>
+        </svg>
+        <span>動画・音楽</span>
+      </button>
+      <button class="nav-btn" data-tab="oshikatsu">
+        <svg class="nav-icon" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2.1" stroke-linecap="round" stroke-linejoin="round">
+          <path d="M12 21s-7-4.35-9.33-8.36C.77 9.4 2.5 5 6.4 5c2.1 0 3.6 1.2 4.6 2.6C12 6.2 13.5 5 15.6 5c3.9 0 5.63 4.4 3.73 7.64C19 16.65 12 21 12 21z"/>
+        </svg>
+        <span>推し活</span>
+      </button>
+    </nav>
+  </div>
+
+  <!-- 推しメン選択モーダル -->
+  <div id="oshiModal" class="modal-backdrop" onclick="if(event.target===this) closeModal('oshiModal')">
+    <div class="modal-sheet">
+      <div class="modal-head">
+        <h3 class="modal-title">💜 推しメンを選ぶ（複数OK）</h3>
+        <button class="close-btn" onclick="closeModal('oshiModal')">×</button>
+      </div>
+      <p style="margin:0 0 8px;font-size:12px;color:var(--text-sub);">
+        推しメンを選ぶと、スケジュール・ペンライトカラー・おすすめ動画が推し仕様になります。
+      </p>
+      <div id="oshiPickerGrid" class="oshi-picker-grid"></div>
+      <div style="margin-top:14px;">
+        <button class="btn btn-primary btn-full" onclick="closeModal('oshiModal')">決定して戻る</button>
+      </div>
+    </div>
+  </div>
+
+  <!-- マイ予定追加・編集モーダル -->
+  <div id="scheduleModal" class="modal-backdrop" onclick="if(event.target===this) closeModal('scheduleModal')">
+    <div class="modal-sheet">
+      <div class="modal-head">
+        <h3 id="scModalTitle" class="modal-title">📅 マイ推し活予定を追加</h3>
+        <button class="close-btn" onclick="closeModal('scheduleModal')">×</button>
+      </div>
+      <form onsubmit="submitSchedule(event)">
+        <input id="scEditId" type="hidden" value="" />
+        <div class="form-group">
+          <label class="form-label">タイトル</label>
+          <input id="scTitle" class="form-input" required placeholder="例: リアルミーグリ第2部 / 録画予約" />
+        </div>
+        <div style="display:grid;grid-template-columns:1fr 1fr;gap:8px;">
+          <div class="form-group">
+            <label class="form-label">日付</label>
+            <input id="scDate" class="form-input" type="date" required />
+          </div>
+          <div class="form-group">
+            <label class="form-label">時間</label>
+            <input id="scTime" class="form-input" type="time" />
+          </div>
+        </div>
+        <div class="form-group">
+          <label class="form-label">メンバー</label>
+          <select id="scMember" class="form-select"></select>
+        </div>
+        <div class="form-group">
+          <label class="form-label">ジャンル</label>
+          <select id="scCat" class="form-select">
+            <option value="TV・バラエティ">TV・バラエティ</option>
+            <option value="ライブ">ライブ</option>
+            <option value="イベント">イベント・ミーグリ</option>
+            <option value="ラジオ">ラジオ</option>
+            <option value="書籍・雑誌">書籍・雑誌</option>
+          </select>
+        </div>
+        <div class="form-group">
+          <label class="form-label">場所 / 放送局</label>
+          <input id="scChannel" class="form-input" placeholder="例: 有明アリーナ / テレビ東京 / radiko" />
+        </div>
+        <div class="form-group">
+          <label class="form-label">詳細URL（任意）</label>
+          <input id="scUrl" class="form-input" type="url" placeholder="https://..." />
+        </div>
+        <button id="scSubmitBtn" type="submit" class="btn btn-primary btn-full">予定を保存する</button>
+      </form>
+    </div>
+  </div>
+
+  <!-- チケット追加・編集モーダル -->
+  <div id="ticketModal" class="modal-backdrop" onclick="if(event.target===this) closeModal('ticketModal')">
+    <div class="modal-sheet">
+      <div class="modal-head">
+        <h3 id="tkModalTitle" class="modal-title">🎫 チケット応募予定を追加</h3>
+        <button class="close-btn" onclick="closeModal('ticketModal')">×</button>
+      </div>
+      <form onsubmit="submitTicket(event)">
+        <input id="tkEditId" type="hidden" value="" />
+        <div class="form-group">
+          <label class="form-label">ライブ・イベント名</label>
+          <input id="tkTitle" class="form-input" required placeholder="例: 真夏の全国ツアー2027 明治神宮野球場" />
+        </div>
+        <div class="form-group">
+          <label class="form-label">受付区分・種別（任意）</label>
+          <input id="tkRound" class="form-input" placeholder="例: 乃木坂46 Mobile先行 / 楽天チケット一般" />
+        </div>
+        <div class="form-group">
+          <label class="form-label">応募受付期間・締切</label>
+          <input id="tkPeriod" class="form-input" placeholder="例: 2027年5月20日 23:59まで" />
+        </div>
+        <div class="form-group">
+          <label class="form-label">締切日時（カウントダウン＆カレンダー登録用・任意）</label>
+          <input id="tkDeadline" class="form-input" type="datetime-local" />
+        </div>
+        <div class="form-group">
+          <label class="form-label">公演日程</label>
+          <input id="tkDates" class="form-input" placeholder="例: 2027年8月28日(土)" />
+        </div>
+        <div class="form-group">
+          <label class="form-label">会場</label>
+          <input id="tkVenue" class="form-input" placeholder="例: 東京ドーム" />
+        </div>
+        <div class="form-group">
+          <label class="form-label">料金 / 条件（任意）</label>
+          <input id="tkPrice" class="form-input" placeholder="例: 指定席 11,800円（2枚まで）" />
+        </div>
+        <div class="form-group">
+          <label class="form-label">申込URL（任意）</label>
+          <input id="tkUrl" class="form-input" type="url" placeholder="https://..." />
+        </div>
+        <button id="tkSubmitBtn" type="submit" class="btn btn-primary btn-full">チケット一覧に追加</button>
+      </form>
+    </div>
+  </div>
+
+  <!-- メディアURL保存・編集モーダル -->
+  <div id="mediaModal" class="modal-backdrop" onclick="if(event.target===this) closeModal('mediaModal')">
+    <div class="modal-sheet">
+      <div class="modal-head">
+        <h3 id="mdModalTitle" class="modal-title">🎬 動画・曲・ラジオのURLを保存</h3>
+        <button class="close-btn" onclick="closeModal('mediaModal')">×</button>
+      </div>
+      <p style="margin:0 0 10px;font-size:12px;color:var(--text-sub);">
+        YouTube Music / YouTube / のぎ動画 / Bilibili / VK Video のURLを貼ると媒体を自動判定して保存します。
+      </p>
+      <form onsubmit="submitMedia(event)">
+        <input id="mdEditId" type="hidden" value="" />
+        <div class="form-group">
+          <label class="form-label">タイトル</label>
+          <input id="mdTitle" class="form-input" required placeholder="例: 乃木坂46のANN 放送回" />
+        </div>
+        <div class="form-group">
+          <label class="form-label">URL（YT Music / YouTube / のぎ動画 / Bilibili / VK）</label>
+          <input id="mdUrl" class="form-input" type="url" required placeholder="https://..." />
+        </div>
+        <div class="form-group">
+          <label class="form-label">ジャンル</label>
+          <select id="mdCat" class="form-select">
+            <option value="radio">📻 ラジオ</option>
+            <option value="variety">📺 バラエティ</option>
+            <option value="live">🎤 ライブ映像</option>
+            <option value="music">🎵 楽曲・MV</option>
+          </select>
+        </div>
+        <div class="form-group">
+          <label class="form-label">メモ（任意）</label>
+          <input id="mdDesc" class="form-input" placeholder="例: 神回トーク・推し歌唱シーンあり" />
+        </div>
+        <button id="mdSubmitBtn" type="submit" class="btn btn-primary btn-full">ライブラリに保存</button>
+      </form>
+    </div>
+  </div>
+
+  <!-- YouTube アプリ内再生モーダル -->
+  <div id="playerModal" class="modal-backdrop" onclick="if(event.target===this) closeModal('playerModal')">
+    <div class="modal-sheet">
+      <div class="modal-head">
+        <h3 id="playerTitle" class="modal-title" style="font-size:14px;padding-right:8px;">再生中</h3>
+        <button class="close-btn" onclick="closeModal('playerModal')">×</button>
+      </div>
+      <div id="playerIframeWrap" class="video-iframe-wrap"></div>
+      <div style="display:flex;gap:8px;">
+        <a id="playerExtLink" class="btn btn-primary btn-full" href="#" target="_blank" rel="noopener">外部アプリで開く ↗</a>
+        <button class="btn btn-outline" onclick="closeModal('playerModal')">閉じる</button>
+      </div>
+    </div>
+  </div>
+
+  <!-- エピソード視聴＆管理モーダル（バラエティ・ラジオ放送日共通） -->
+  <div id="episodeModal" class="modal-backdrop" onclick="if(event.target===this) closeModal('episodeModal')">
+    <div class="modal-sheet">
+      <div class="modal-head">
+        <h3 id="epModalTitle" class="modal-title" style="font-size:15px;padding-right:8px;">放送日詳細</h3>
+        <button class="close-btn" onclick="closeModal('episodeModal')">×</button>
+      </div>
+      <div id="epModalBody"></div>
+    </div>
+  </div>
+
+  <!-- 新着エピソード追加・編集モーダル（バラエティ＆ラジオ） -->
+  <div id="customEpisodeModal" class="modal-backdrop" onclick="if(event.target===this) closeModal('customEpisodeModal')">
+    <div class="modal-sheet">
+      <div class="modal-head">
+        <h3 id="ceModalTitle" class="modal-title">📺 放送回を追加</h3>
+        <button class="close-btn" onclick="closeModal('customEpisodeModal')">×</button>
+      </div>
+      <form onsubmit="submitCustomEpisode(event)">
+        <input id="ceMode" type="hidden" value="variety" />
+        <input id="ceShowId" type="hidden" value="" />
+        <input id="ceOrigKey" type="hidden" value="" />
+        <div class="form-group">
+          <label class="form-label">放送日</label>
+          <input id="ceDate" class="form-input" type="date" required />
+        </div>
+        <div class="form-group">
+          <label id="ceTitleLabel" class="form-label">番組タイトル・企画名</label>
+          <input id="ceTitle" class="form-input" required placeholder="例: 44thシングルヒット祈願！／ゲスト出演回" />
+        </div>
+        <button id="ceSubmitBtn" type="submit" class="btn btn-primary btn-full">放送回を保存</button>
+      </form>
+    </div>
+  </div>
+
+  <!-- LIVE追加・編集モーダル -->
+  <div id="liveAddModal" class="modal-backdrop" onclick="if(event.target===this) closeModal('liveAddModal')">
+    <div class="modal-sheet">
+      <div class="modal-head">
+        <h3 id="lvModalTitle" class="modal-title">🎤 新着LIVEをカタログに追加</h3>
+        <button class="close-btn" onclick="closeModal('liveAddModal')">×</button>
+      </div>
+      <form onsubmit="submitCustomLive(event)">
+        <input id="lvEditId" type="hidden" value="" />
+        <div class="form-group">
+          <label class="form-label">ライブ名</label>
+          <input id="lvAddTitle" class="form-input" required placeholder="例: 44thSGアンダーライブ" />
+        </div>
+        <div style="display:grid;grid-template-columns:1fr 1fr;gap:8px;">
+          <div class="form-group">
+            <label class="form-label">年</label>
+            <input id="lvAddYear" class="form-input" type="number" min="2012" max="2099" />
+          </div>
+          <div class="form-group">
+            <label class="form-label">カテゴリ</label>
+            <select id="lvAddCat" class="form-select">
+              <option value="バスラ">バスラ</option>
+              <option value="全国ツアー">全国ツアー</option>
+              <option value="卒コン">卒コン</option>
+              <option value="アンダラ">アンダラ</option>
+              <option value="期別・特別">期別・特別</option>
+            </select>
+          </div>
+        </div>
+        <div class="form-group">
+          <label class="form-label">日程</label>
+          <input id="lvAddDate" class="form-input" placeholder="例: 2027.03.15〜16" />
+        </div>
+        <div class="form-group">
+          <label class="form-label">会場</label>
+          <input id="lvAddVenue" class="form-input" placeholder="例: 横浜アリーナ" />
+        </div>
+        <div class="form-group">
+          <label class="form-label">メモ（任意）</label>
+          <input id="lvAddNote" class="form-input" placeholder="例: 現地参戦・配信視聴メモ" />
+        </div>
+        <div class="form-group">
+          <label class="form-label">直リンクURL（YouTube / Bilibili / のぎ動画・任意）</label>
+          <input id="lvAddUrl" class="form-input" type="url" placeholder="https://..." />
+        </div>
+        <button id="lvSubmitBtn" type="submit" class="btn btn-primary btn-full">LIVEカタログに追加</button>
+      </form>
+    </div>
+  </div>
+
+  <!-- ミーグリ追加・編集モーダル -->
+  <div id="meguriModal" class="modal-backdrop" onclick="if(event.target===this) closeModal('meguriModal')">
+    <div class="modal-sheet">
+      <div class="modal-head">
+        <h3 id="mgModalTitle" class="modal-title">🤝 ミーグリを追加</h3>
+        <button class="close-btn" onclick="closeModal('meguriModal')">×</button>
+      </div>
+      <form onsubmit="submitMeguri(event)">
+        <input id="mgEditId" type="hidden" value="" />
+        <div class="form-group">
+          <label class="form-label">イベント名</label>
+          <input id="mgEvent" class="form-input" required placeholder="例: 43rd『君ロス』オンラインミーグリ" />
+        </div>
+        <div style="display:grid;grid-template-columns:1fr 1fr;gap:8px;">
+          <div class="form-group">
+            <label class="form-label">開催日</label>
+            <input id="mgDate" class="form-input" type="date" required />
+          </div>
+          <div class="form-group">
+            <label class="form-label">メンバー</label>
+            <select id="mgMember" class="form-select"></select>
+          </div>
+        </div>
+        <div style="display:grid;grid-template-columns:1fr 1fr 1fr;gap:8px;">
+          <div class="form-group">
+            <label class="form-label">部</label>
+            <select id="mgSlot" class="form-select">
+              <option value="第1部">第1部</option>
+              <option value="第2部">第2部</option>
+              <option value="第3部">第3部</option>
+              <option value="第4部">第4部</option>
+              <option value="第5部">第5部</option>
+            </select>
+          </div>
+          <div class="form-group">
+            <label class="form-label">枚数</label>
+            <input id="mgCount" class="form-input" type="number" min="1" max="99" value="1" required />
+          </div>
+          <div class="form-group">
+            <label class="form-label">状態</label>
+            <select id="mgStatus" class="form-select">
+              <option value="応募予定">応募予定</option>
+              <option value="応募済">応募済</option>
+              <option value="当選🎉">当選🎉</option>
+              <option value="落選">落選</option>
+              <option value="参加済">参加済</option>
+            </select>
+          </div>
+        </div>
+        <div class="form-group">
+          <label class="form-label">話すこと / 会話レポメモ</label>
+          <textarea id="mgMemo" class="form-input" rows="3" placeholder="例: ライブの感想を伝える／〇〇って言ってもらえた！"></textarea>
+        </div>
+        <button id="mgSubmitBtn" type="submit" class="btn btn-primary btn-full">ミーグリを保存</button>
+      </form>
+    </div>
+  </div>
+
+  <!-- 生写真・グッズ追加・編集モーダル -->
+  <div id="goodsModal" class="modal-backdrop" onclick="if(event.target===this) closeModal('goodsModal')">
+    <div class="modal-sheet">
+      <div class="modal-head">
+        <h3 id="gdModalTitle" class="modal-title">📸 生写真・グッズを追加</h3>
+        <button class="close-btn" onclick="closeModal('goodsModal')">×</button>
+      </div>
+      <form onsubmit="submitGoods(event)">
+        <input id="gdEditId" type="hidden" value="" />
+        <div style="display:grid;grid-template-columns:1fr 1fr;gap:8px;">
+          <div class="form-group">
+            <label class="form-label">カテゴリ</label>
+            <select id="gdCat" class="form-select">
+              <option value="生写真">生写真</option>
+              <option value="ペンライト">ペンライト</option>
+              <option value="タオル">タオル</option>
+              <option value="アクスタ">アクスタ</option>
+              <option value="CD・BD">CD・BD</option>
+              <option value="その他">その他</option>
+            </select>
+          </div>
+          <div class="form-group">
+            <label class="form-label">メンバー</label>
+            <select id="gdMember" class="form-select"></select>
+          </div>
+        </div>
+        <div class="form-group">
+          <label class="form-label">アイテム名</label>
+          <input id="gdName" class="form-input" required placeholder="例: 15thバスラ 個別生写真 ヨリ・チュウ・ヒキ" />
+        </div>
+        <div class="form-group" style="display:flex;align-items:center;gap:8px;">
+          <input id="gdOwned" type="checkbox" style="width:18px;height:18px;accent-color:var(--nogi-purple);" />
+          <label for="gdOwned" style="font-size:13px;font-weight:700;">すでに所持済みにする</label>
+        </div>
+        <button id="gdSubmitBtn" type="submit" class="btn btn-primary btn-full">リストに追加</button>
+      </form>
+    </div>
+  </div>
+
+  <!-- 推し活収支追加・編集モーダル -->
+  <div id="expenseModal" class="modal-backdrop" onclick="if(event.target===this) closeModal('expenseModal')">
+    <div class="modal-sheet">
+      <div class="modal-head">
+        <h3 id="exModalTitle" class="modal-title">💰 推し活の支出を記録</h3>
+        <button class="close-btn" onclick="closeModal('expenseModal')">×</button>
+      </div>
+      <form onsubmit="submitExpense(event)">
+        <input id="exEditId" type="hidden" value="" />
+        <div style="display:grid;grid-template-columns:1fr 1fr;gap:8px;">
+          <div class="form-group">
+            <label class="form-label">日付</label>
+            <input id="exDate" class="form-input" type="date" required />
+          </div>
+          <div class="form-group">
+            <label class="form-label">カテゴリ</label>
+            <select id="exCat" class="form-select">
+              <option value="チケット">チケット</option>
+              <option value="CD・ミーグリ">CD・ミーグリ</option>
+              <option value="グッズ・生写真">グッズ・生写真</option>
+              <option value="遠征・交通">遠征・交通</option>
+              <option value="ホテル">ホテル</option>
+              <option value="その他">その他</option>
+            </select>
+          </div>
+        </div>
+        <div class="form-group">
+          <label class="form-label">内容</label>
+          <input id="exTitle" class="form-input" required placeholder="例: 15thバスラ 有明アリーナ 指定席 / 新幹線代" />
+        </div>
+        <div class="form-group">
+          <label class="form-label">金額（円）</label>
+          <input id="exAmount" class="form-input" type="number" min="1" step="1" required placeholder="例: 11800" />
+        </div>
+        <button id="exSubmitBtn" type="submit" class="btn btn-primary btn-full">支出を保存</button>
+      </form>
+    </div>
+  </div>
+
+  <!-- 設定・バックアップ＆復元モーダル -->
+  <div id="settingsModal" class="modal-backdrop" onclick="if(event.target===this) closeModal('settingsModal')">
+    <div class="modal-sheet">
+      <div class="modal-head">
+        <h3 class="modal-title">⚙ 設定・バックアップ管理</h3>
+        <button class="close-btn" onclick="closeModal('settingsModal')">×</button>
+      </div>
+      <div id="settingsModalBody"></div>
+    </div>
+  </div>
+
+  <!-- Androidホーム画面追加（PWA）ガイドモーダル -->
+  <div id="pwaModal" class="modal-backdrop" onclick="if(event.target===this) closeModal('pwaModal')">
+    <div class="modal-sheet">
+      <div class="modal-head">
+        <h3 class="modal-title">📱 Androidホーム画面に追加（全画面起動）</h3>
+        <button class="close-btn" onclick="closeModal('pwaModal')">×</button>
+      </div>
+      <div style="font-size:13px;color:var(--text-sub);line-height:1.65;">
+        <p style="margin:0 0 10px;">NOGI OSHI はオフライン対応 PWA です。ホーム画面に追加すると、ブラウザのURLバーなしでアプリのように全画面起動できます。</p>
+        <div class="card" style="background:var(--surface-2);margin-bottom:12px;">
+          <strong>Chrome（Android）での手順：</strong><br>
+          1. 右上のメニューボタン <strong>「⋮」</strong> をタップ<br>
+          2. <strong>「ホーム画面に追加」</strong> または <strong>「アプリをインストール」</strong> を選択<br>
+          3. 「インストール」を押すとアプリアイコンがホーム画面に追加されます
+        </div>
+        <button class="btn btn-primary btn-full" onclick="closeModal('pwaModal')">OK</button>
+      </div>
+    </div>
+  </div>
+
+  <div id="toast" class="toast"></div>
+
+  <script src="./data.js?v=20261226-final4"></script>
+  <script src="./catalog.js?v=20261226-final4"></script>
+  <script src="./variety_episodes.js?v=20261226-final4"></script>
+  <script src="./app.js?v=20261226-final4"></script>
+</body>
+</html>
