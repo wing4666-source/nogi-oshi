@@ -373,7 +373,8 @@ function platformMeta(plat) {
 
 // ===== Bilibili / YouTube Music / VK アプリ直接起動（Android intent:// ・iOS/非Chromeカスタムスキーム・Webフォールバック） =====
 const KNOWN_BILI_SHORT_SPACES = {
-  'x0jijby': '3493131016211048' // 佑捺酱卡哇伊（乃木坂スター誕生）
+  'x0jijby': '3493131016211048', // 佑捺酱卡哇伊（乃木坂スター誕生）
+  'rnxwbzz': '6282921' // みずき天（乃木坂ラジオ）
 };
 
 function parseBilibiliDeepLink(rawUrl) {
@@ -948,7 +949,7 @@ function renderHome() {
         <div>
           <div class="hero-date">${escapeHtml(formatTodayBanner())} ・ NOGI OSHI</div>
           <h2 class="hero-heading">${escapeHtml(heroGreeting)}</h2>
-          <p class="hero-sub">継続番組の自動更新・46ラジオfanclubs／乃木坂ラジオ・佑捺酱卡哇伊・バックアップ対応</p>
+          <p class="hero-sub">継続番組の自動更新・46ラジオ／乃木坂ラジオ・みずき天・佑捺酱卡哇伊・バックアップ対応</p>
         </div>
       </div>
 
@@ -1693,7 +1694,7 @@ function renderEpisodeCatalogView(mode) {
     <div class="update-bar">
       <div class="update-meta">
         <strong>📻 ラジオを月日で探す（YT Music優先）</strong><br>
-        ${show.ongoing ? '現在日まで毎週の放送日を自動延長中。' : ''}「46 ラジオ fanclubs」（乃木ののは「乃木坂 ラジオ」）を優先表示します。
+        ${show.ongoing ? '現在日まで毎週の放送日を自動延長中。' : ''}YT Musicは「46 ラジオ fanclubs」（乃木ののは「乃木坂 ラジオ」）、Bilibiliは「みずき天」を優先表示します。
       </div>
       <div style="display:flex;gap:5px;flex-shrink:0;flex-wrap:wrap;justify-content:flex-end;">
         <button class="btn btn-primary btn-sm" onclick="openCustomEpisodeModal('radio', '${show.id}')">＋ 回を追加</button>
@@ -1711,6 +1712,14 @@ function renderEpisodeCatalogView(mode) {
             📻 ${escapeHtml(activeRadioCh.ytmUrl === RADIO_CHANNEL_NOGINONO.ytmUrl ? RADIO_CHANNEL_YTM.name : RADIO_CHANNEL_NOGINONO.name)} ↗
           </a>
         ` : ''}
+      </div>
+    ` : ''}
+
+    ${typeof RADIO_CHANNEL_BILI !== 'undefined' ? `
+      <div style="margin-bottom:10px;">
+        <a class="btn plat-bilibili btn-full" style="padding:9px 12px;font-size:12px;justify-content:center;" href="${RADIO_CHANNEL_BILI.url}" target="_blank" rel="noopener">
+          📺 ${escapeHtml(RADIO_CHANNEL_BILI.name)}（Bilibili ラジオおすすめチャンネル）を開く ↗
+        </a>
       </div>
     ` : ''}
 
@@ -1740,6 +1749,7 @@ function renderEpisodeCatalogView(mode) {
       ${show.ytmUrl ? `
         <div style="display:flex;gap:6px;flex-wrap:wrap;margin:6px 0 8px;">
           <a class="btn btn-ytm-hero btn-sm" style="flex:1;" href="${show.ytmUrl}" target="_blank" rel="noopener">🎵 ${escapeHtml(show.ytmLabel || 'YouTube Musicで聴く')} ↗</a>
+          ${typeof RADIO_CHANNEL_BILI !== 'undefined' ? `<a class="btn plat-bilibili btn-sm" href="${RADIO_CHANNEL_BILI.url}" target="_blank" rel="noopener">📺 ${escapeHtml(RADIO_CHANNEL_BILI.name)} ↗</a>` : ''}
           <a class="btn plat-radiko btn-sm" href="https://radiko.jp/#!/search/timeshift?key=${encodeURIComponent(show.searchBase || show.name)}" target="_blank" rel="noopener">📻 radiko ↗</a>
         </div>
       ` : ''}
@@ -1977,8 +1987,8 @@ function buildEpisodeLinks(show, isoDate, isRadio, episodeTitle = '') {
     ytUrl: `https://www.youtube.com/results?search_query=${enc}`,
     ytDateUrl: `https://www.youtube.com/results?search_query=${encodeURIComponent(dateOnlyQuery)}`,
     nogiUrl: `https://nogidoga.com/search-result?q=${enc}`,
-    biliChannelUrl: show.biliChannelUrl || null,
-    biliChannelName: show.biliChannelName || null,
+    biliChannelUrl: show.biliChannelUrl || (isRadio && typeof RADIO_CHANNEL_BILI !== 'undefined' ? RADIO_CHANNEL_BILI.url : null),
+    biliChannelName: show.biliChannelName || (isRadio && typeof RADIO_CHANNEL_BILI !== 'undefined' ? RADIO_CHANNEL_BILI.name : null),
     biliUrl: `https://search.bilibili.com/all?keyword=${enc}`,
     vkUrl: `https://vkvideo.ru/?q=${encodeURIComponent((!isRadio && cleanTitle) ? `${baseQ} ${cleanTitle}` : `${baseQ} ${y} ${padM} ${padD}`)}`,
     tverUrl: isRadio ? (show.tverUrl || `https://tver.jp/search?keyword=${encodeURIComponent(baseQ)}`) : `https://tver.jp/search?keyword=${enc}`,
@@ -2044,10 +2054,15 @@ function openEpisodeModal(mode, showId, isoDate) {
           📻 ${escapeHtml(links.ytmChannelName)} チャンネルを開く ↗
         </a>
       ` : ''}
+      ${links.biliChannelUrl ? `
+        <a class="btn plat-bilibili btn-full" style="margin-bottom:8px;justify-content:center;" href="${links.biliChannelUrl}" target="_blank" rel="noopener">
+          📺 ${escapeHtml(links.biliChannelName || 'Bilibili')}（Bilibili ラジオおすすめ）で聴く ↗
+        </a>
+      ` : ''}
       <div style="display:grid;grid-template-columns:1fr 1fr;gap:7px;margin-bottom:10px;">
         <a class="btn plat-radiko" style="justify-content:center;" href="${links.radikoUrl}" target="_blank" rel="noopener">📻 radiko ↗</a>
         <a class="btn plat-youtube" style="justify-content:center;" href="${links.ytUrl}" target="_blank" rel="noopener">▶ YouTube ↗</a>
-        <a class="btn plat-bilibili" style="justify-content:center;" href="${links.biliUrl}" target="_blank" rel="noopener">📺 Bilibili ↗</a>
+        <a class="btn plat-bilibili" style="justify-content:center;" href="${links.biliUrl}" target="_blank" rel="noopener">🔎 Bilibili検索 ↗</a>
         <a class="btn plat-nogidoga" style="justify-content:center;" href="${links.nogiUrl}" target="_blank" rel="noopener">💜 のぎ動画 ↗</a>
       </div>
     ` : `

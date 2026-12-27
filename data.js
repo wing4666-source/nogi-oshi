@@ -436,6 +436,17 @@ const DEFAULT_MEDIA = [
     desc: '『乃木坂46の「の」（乃木のの）』の最新回・過去回が聴ける YouTube Music おすすめチャンネル（@nogi_joqr24hfan）。'
   },
   {
+    id: 'm-rad-mizukiten-bili-ch',
+    title: '【Bilibili】みずき天（乃木坂ラジオおすすめチャンネル）',
+    platform: 'bilibili',
+    category: 'radio',
+    url: 'https://b23.tv/rNxwbzZ',
+    duration: 'Channel',
+    date: '随時更新',
+    members: ['all'],
+    desc: 'Bilibiliで乃木坂46のラジオを聴くならおすすめ！タップでBilibiliアプリ内の「みずき天」チャンネルへ直接ジャンプできます。'
+  },
+  {
     id: 'm-rad-ann-ytm-pl',
     title: '【46ラジオfanclubs】『乃木坂46のANN』2026.12.24 井上和×岩本蓮加×伊藤理々杏',
     platform: 'ytmusic',

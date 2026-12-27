@@ -1,4 +1,4 @@
-const CACHE_NAME = 'nogi-oshi-pwa-v20261226-final4';
+const CACHE_NAME = 'nogi-oshi-pwa-v20261227-final5';
 const SHELL_ASSETS = [
   './',
   './index.html',

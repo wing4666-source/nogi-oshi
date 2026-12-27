@@ -209,6 +209,13 @@ const RADIO_CHANNEL_NOGINONO = {
   ytUrl: 'https://www.youtube.com/channel/UCXhUP__XfYcEVliGNOlPmqg'
 };
 
+const RADIO_CHANNEL_BILI = {
+  name: 'みずき天',
+  uid: '6282921',
+  url: 'https://b23.tv/rNxwbzZ',
+  webUrl: 'https://m.bilibili.com/space/6282921'
+};
+
 const RADIO_CATALOG = [
   {
     id: 'rad-ann',
