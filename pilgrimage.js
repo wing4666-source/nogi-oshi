@@ -948,6 +948,10 @@
     } else if (ui.view === 'record') {
       host.innerHTML = recordHtml();
       hydrateRecordThumbs();
+      const hs = host.querySelector('.pl-heat-scroll');
+      if (hs && (Number(ui.year) || new Date().getFullYear()) === new Date().getFullYear()) {
+        hs.scrollLeft = hs.scrollWidth;
+      }
     }
     renderHero();
     renderViewTabs();
