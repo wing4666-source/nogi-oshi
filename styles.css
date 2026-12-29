@@ -2157,3 +2157,36 @@ html, body {
 /* Leaflet調整 */
 .pl-map .leaflet-control-attribution { font-size: 8.5px; }
 .pl-map .leaflet-bar a { color: var(--nogi-purple); }
+
+
+/* 聖地の店舗情報・位置確度 */
+.pl-card-name, .pl-detail-name { overflow-wrap: anywhere; }
+.pl-card-name { font-size: 16px; font-weight: 850; letter-spacing: .01em; }
+.pl-unidentified {
+  display: inline-flex; align-items: center; width: fit-content;
+  margin-top: 4px; padding: 3px 8px; border-radius: 999px;
+  background: #fff1f2; border: 1px solid #fecdd3; color: #be123c;
+  font-size: 10px; font-weight: 850;
+}
+.pl-unidentified-detail { margin: 5px 0 1px; font-size: 11px; }
+.pl-place-details {
+  display: grid; gap: 4px; margin-top: 9px; padding: 9px 10px;
+  border-radius: 11px; background: var(--surface-2); border: 1px solid var(--border);
+}
+.pl-place-details.is-compact { margin-top: 8px; padding: 7px 9px; }
+.pl-place-detail-row { display: flex; gap: 8px; font-size: 11px; line-height: 1.45; }
+.pl-place-detail-row b { flex: 0 0 42px; color: var(--text-muted); font-size: 10px; }
+.pl-place-detail-row span { min-width: 0; color: var(--text); font-weight: 600; overflow-wrap: anywhere; }
+.pl-place-caution, .pl-near-warning {
+  margin-top: 8px; padding: 8px 9px; border-radius: 9px;
+  background: #fffbeb; border: 1px solid #fde68a; color: #92400e;
+  font-size: 10.5px; font-weight: 700; line-height: 1.5;
+}
+.pl-place-caution-detail { margin: 0 0 10px; }
+.pl-near-warning { margin: 8px 2px 0; }
+.pl-place-links { display: flex; flex-wrap: wrap; gap: 6px; margin-top: 8px; }
+.pl-place-links a { color: var(--nogi-purple); font-size: 10.5px; font-weight: 800; text-decoration: underline; overflow-wrap: anywhere; }
+.pl-pin.is-approximate::before { background: linear-gradient(135deg, #f59e0b, #b45309); border-style: dashed; }
+.pl-pin.is-approximate span { color: #fff; }
+.pl-svg-pin.is-approximate .pl-svg-pin-circle { fill: #d97706; stroke-dasharray: 2 1.5; }
+.pl-link-btn.is-disabled { color: var(--text-muted); background: #f5f2f8; border-color: var(--border); cursor: not-allowed; text-decoration: line-through; }

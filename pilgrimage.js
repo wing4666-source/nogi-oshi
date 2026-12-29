@@ -78,6 +78,41 @@
     if (typeof window.escapeHtml === 'function') return window.escapeHtml(v == null ? '' : v);
     return String(v == null ? '' : v).replace(/&/g, '&amp;').replace(/</g, '&lt;').replace(/>/g, '&gt;').replace(/"/g, '&quot;');
   }
+  function safeUrl(value) {
+    const raw = String(value == null ? '' : value).trim();
+    if (!raw) return '';
+    try {
+      const url = new URL(raw, window.location.href);
+      return /^https?:$/.test(url.protocol) ? esc(url.href) : '';
+    } catch (e) { return ''; }
+  }
+  function placeIdentified(p) { return p.identification !== 'unidentified'; }
+  function placeApproximate(p) { return p.coordinatePrecision === 'approximate' || !placeIdentified(p); }
+  function placeLocationLabel(p) { return placeApproximate(p) ? '推定地点' : '位置確認済み'; }
+  function placeCaution(p) {
+    if (!placeApproximate(p)) return '';
+    return p.identification === 'unidentified'
+      ? '店舗は未特定です。表示位置は周辺エリアの推定で、正確な店舗所在地・経路を示しません。現地で必ず確認してください。'
+      : '表示位置は概略です。正確な店舗所在地・経路を示すものではありません。現地で確認してください。';
+  }
+  function placeGenre(p) { return p.genre || p.category || p.shopType || p.type || ''; }
+  function placeDetailsHtml(p, compact) {
+    const rows = [
+      ['エリア', p.area || p.city || p.region || ''],
+      ['住所', p.address || ''],
+      ['ジャンル', placeGenre(p)],
+      ['ヒント', p.shopNote || p.identificationNote || '']
+    ].filter(row => row[1]);
+    return rows.length ? `<div class="pl-place-details ${compact ? 'is-compact' : ''}">${rows.map(([label, value]) => `<div class="pl-place-detail-row"><b>${esc(label)}</b><span>${esc(value)}</span></div>`).join('')}</div>` : '';
+  }
+  function placeLinksHtml(p, includeEvidence) {
+    const links = [];
+    const shopUrl = safeUrl(p.shopUrl);
+    const evidenceUrl = safeUrl(p.evidenceUrl);
+    if (shopUrl) links.push(`<a href="${shopUrl}" target="_blank" rel="noopener noreferrer">店舗公式／食べログ</a>`);
+    if (includeEvidence && evidenceUrl) links.push(`<a href="${evidenceUrl}" target="_blank" rel="noopener noreferrer">${esc(p.evidenceLabel || '情報出典')}</a>`);
+    return links.length ? `<div class="pl-place-links">${links.join('')}</div>` : '';
+  }
   function toast(msg) {
     if (typeof window.showToast === 'function') window.showToast(msg);
   }
@@ -139,7 +174,8 @@
 
   // ===== 地図リンク =====
   function mapSearchUrl(p) {
-    return `https://www.google.com/maps/search/?api=1&query=${encodeURIComponent(p.pref + ' ' + p.name)}`;
+    const query = [p.pref, p.city, p.area, p.address, p.name].filter(Boolean).join(' ');
+    return `https://www.google.com/maps/search/?api=1&query=${encodeURIComponent(query)}`;
   }
   function routeUrl(p) {
     return `https://www.google.com/maps/dir/?api=1&destination=${p.lat},${p.lng}&travelmode=transit`;
@@ -271,7 +307,7 @@
       if (ui.status === 'visited' && !v) return false;
       if (ui.status === 'unvisited' && v) return false;
       if (q.length) {
-        const hay = (p.pref + ' ' + p.region + ' ' + p.name + ' ' + p.title + ' ' + p.source + ' ' + (p.tags || []).join(' ')).normalize('NFKC').toLowerCase();
+        const hay = [p.pref, p.region, p.area, p.city, p.address, p.name, p.title, p.source, p.shopNote, p.identificationNote, placeGenre(p), (p.tags || []).join(' ')].filter(Boolean).join(' ').normalize('NFKC').toLowerCase();
         if (!q.every(w => hay.includes(w))) return false;
       }
       return true;
@@ -291,6 +327,7 @@
     opts = opts || {};
     const v = isVisited(p.id);
     const dist = opts.dist != null ? `<span class="pl-dist">${fmtDist(opts.dist)}</span>` : '';
+    const caution = placeCaution(p);
     return `<div class="pl-card ${v ? 'is-visited' : ''}">
       <div class="pl-card-head" onclick="plOpenDetail('${p.id}')" role="button" tabindex="0">
         <div class="pl-card-chips">
@@ -298,14 +335,18 @@
           <span class="pl-conf pl-conf-${p.confidence}">${CONF_LABEL[p.confidence] || ''}</span>
           ${v ? '<span class="pl-chip-visited">✓ 訪問済み</span>' : ''}${dist}
         </div>
-        <div class="pl-card-name">${esc(p.name)}</div>
+        <div class="pl-card-name">${esc(p.name || '名称未特定')}</div>
+        ${p.identification === 'unidentified' ? '<span class="pl-unidentified">店舗未特定</span>' : ''}
         <div class="pl-card-title">${esc(p.title)}</div>
+        ${placeDetailsHtml(p, true)}
+        ${caution ? `<div class="pl-place-caution">⚠ ${esc(caution)}</div>` : ''}
+        ${placeLinksHtml(p, true)}
         <div class="pl-card-tags">${tagChips(p, 4)}</div>
       </div>
       <div class="pl-card-actions">
         <button class="pl-act ${v ? 'is-on' : ''}" onclick="plToggleVisited('${p.id}')">${v ? '✓ 行った' : '＋ 行った'}</button>
-        <a class="pl-act" href="${p.youtubeUrl}" target="_blank" rel="noopener">▶ 動画</a>
-        ${p.officialUrl && p.officialUrl !== p.youtubeUrl ? `<a class="pl-act" href="${p.officialUrl}" target="_blank" rel="noopener">📰 記事</a>` : ''}
+        ${safeUrl(p.youtubeUrl) ? `<a class="pl-act" href="${safeUrl(p.youtubeUrl)}" target="_blank" rel="noopener noreferrer">▶ 動画</a>` : ''}
+        ${safeUrl(p.officialUrl) && p.officialUrl !== p.youtubeUrl ? `<a class="pl-act" href="${safeUrl(p.officialUrl)}" target="_blank" rel="noopener noreferrer">📰 記事</a>` : ''}
         <a class="pl-act" href="${mapSearchUrl(p)}" target="_blank" rel="noopener">🗺 地図</a>
       </div>
     </div>`;
@@ -478,11 +519,12 @@
       const v = isVisited(p.id);
       const icon = L.divIcon({
         className: 'pl-marker-wrap',
-        html: `<div class="pl-pin ${v ? 'is-visited' : ''}"><span>${v ? '✓' : '★'}</span></div>`,
+        html: `<div class="pl-pin ${v ? 'is-visited' : ''} ${placeApproximate(p) ? 'is-approximate' : ''}"><span>${placeApproximate(p) ? '?' : (v ? '✓' : '★')}</span></div>`,
         iconSize: [28, 34],
         iconAnchor: [14, 32]
       });
-      const m = L.marker([p.lat, p.lng], { icon, title: p.name, keyboard: false });
+      const markerTitle = `${p.name || '名称未特定'}（${placeLocationLabel(p)}）`;
+      const m = L.marker([p.lat, p.lng], { icon, title: markerTitle, keyboard: false });
       m.on('click', () => window.plOpenDetail(p.id));
       group.addLayer(m);
     });
@@ -545,10 +587,10 @@
       }
       placed.push([x, y]);
       const v = isVisited(p.id);
-      return `<g class="pl-svg-pin ${v ? 'is-visited' : ''}" transform="translate(${x.toFixed(1)} ${y.toFixed(1)})" onclick="plOpenDetail('${p.id}')">
+      return `<g class="pl-svg-pin ${v ? 'is-visited' : ''} ${placeApproximate(p) ? 'is-approximate' : ''}" transform="translate(${x.toFixed(1)} ${y.toFixed(1)})" onclick="plOpenDetail('${p.id}')">
         <title>${esc(p.pref + ' ' + p.name)}</title>
         <circle r="6.5" class="pl-svg-pin-circle"/>
-        <text y="2.6" class="pl-svg-pin-mark">${v ? '✓' : '★'}</text>
+        <text y="2.6" class="pl-svg-pin-mark">${placeApproximate(p) ? '?' : (v ? '✓' : '★')}</text>
       </g>`;
     }).join('');
     let loc = '';
@@ -640,6 +682,7 @@
         </div>
       </div>
       <div class="pl-base-select-row">${baseSelect}</div>
+      <div class="pl-near-warning">⚠ 「近い順」の距離は座標との直線距離です。未特定・概略地点は周辺の目安で、目的地や経路として利用しないでください。</div>
       <div class="pl-results-head"><span>近い順 <b id="plCount">0</b> 件</span><span class="pl-results-sub">現在地・基準地点からの距離</span></div>
       <div id="plResults" class="pl-results"></div>`;
   }
@@ -731,15 +774,16 @@
     const START = 10 * 60;
     const LIMIT = 19 * 60;
     let note = '';
-    let pool = PLACES.map(p => ({ p, d: haversine(base.lat, base.lng, p.lat, p.lng) }));
+    let pool = PLACES.filter(p => !placeApproximate(p)).map(p => ({ p, d: haversine(base.lat, base.lng, p.lat, p.lng) }));
+    if (PLACES.some(placeApproximate)) note = '未特定・概略地点は誤案内防止のためコース候補から除外しています。';
     if (ui.courseUnvisited) {
       const unvisited = pool.filter(x => !isVisited(x.p.id));
       if (unvisited.length) pool = unvisited;
-      else note = '未訪問の聖地が残っていないため、訪問済みも含めて提案します。';
+      else note += (note ? ' ' : '') + '未訪問の聖地が残っていないため、訪問済みも含めて提案します。';
     }
     pool = pool.filter(x => x.d <= 250).sort((a, b) => a.d - b.d).slice(0, 16);
     if (!pool.length) {
-      pool = PLACES.map(p => ({ p, d: haversine(base.lat, base.lng, p.lat, p.lng) })).sort((a, b) => a.d - b.d).slice(0, 8);
+      pool = PLACES.filter(p => !placeApproximate(p)).map(p => ({ p, d: haversine(base.lat, base.lng, p.lat, p.lng) })).sort((a, b) => a.d - b.d).slice(0, 8);
     }
     const stops = [];
     let cur = { lat: base.lat, lng: base.lng };
@@ -986,6 +1030,9 @@
     const done = isVisited(p.id);
     const rating = v ? (Number(v.rating) || 0) : 0;
     const hasArticle = p.officialUrl && p.officialUrl !== p.youtubeUrl;
+    const youtubeUrl = safeUrl(p.youtubeUrl);
+    const officialUrl = safeUrl(p.officialUrl);
+    const approximate = placeApproximate(p);
     return `<div class="modal-head">
         <h3 class="modal-title">📍 聖地詳細</h3>
         <button class="close-btn" onclick="plCloseDetail()" aria-label="閉じる">×</button>
@@ -996,16 +1043,20 @@
           <span class="pl-chip-region">${esc(p.region)}</span>
           <span class="pl-conf pl-conf-${p.confidence}">${CONF_LABEL[p.confidence] || ''}</span>
         </div>
-        <div class="pl-detail-name">${esc(p.name)}</div>
+        <div class="pl-detail-name">${esc(p.name || '名称未特定')}</div>
+        ${p.identification === 'unidentified' ? '<div class="pl-unidentified pl-unidentified-detail">店舗未特定</div>' : ''}
         <div class="pl-detail-title">${esc(p.title)}</div>
         <div class="pl-detail-meta">${esc(p.source)}${p.publishedAt ? ' ・ ' + esc(p.publishedAt) : ''}</div>
         <div class="pl-card-tags">${tagChips(p, 6)}</div>
       </div>
+      ${placeDetailsHtml(p, false)}
+      ${placeCaution(p) ? `<div class="pl-place-caution pl-place-caution-detail">⚠ ${esc(placeCaution(p))}</div>` : ''}
+      ${placeLinksHtml(p, true)}
       <div class="pl-detail-actions">
-        <a class="pl-link-btn is-primary" href="${p.youtubeUrl}" target="_blank" rel="noopener">▶ YouTubeで見る</a>
-        ${hasArticle ? `<a class="pl-link-btn" href="${p.officialUrl}" target="_blank" rel="noopener">📰 公式記事</a>` : ''}
+        ${youtubeUrl ? `<a class="pl-link-btn is-primary" href="${youtubeUrl}" target="_blank" rel="noopener noreferrer">▶ YouTubeで見る</a>` : ''}
+        ${hasArticle && officialUrl ? `<a class="pl-link-btn" href="${officialUrl}" target="_blank" rel="noopener noreferrer">📰 公式記事</a>` : ''}
         <a class="pl-link-btn" href="${mapSearchUrl(p)}" target="_blank" rel="noopener">🗺 Googleマップ</a>
-        <a class="pl-link-btn" href="${routeUrl(p)}" target="_blank" rel="noopener">🧭 経路を調べる</a>
+        ${approximate ? '<span class="pl-link-btn is-disabled" aria-disabled="true" title="正確な店舗地点が確認できないため利用できません">🧭 経路は利用不可</span>' : `<a class="pl-link-btn" href="${routeUrl(p)}" target="_blank" rel="noopener noreferrer">🧭 経路を調べる</a>`}
       </div>
       <div class="pl-visit-box">
         <button class="pl-visit-toggle ${done ? 'is-on' : ''}" onclick="plToggleVisited('${p.id}', true)">
