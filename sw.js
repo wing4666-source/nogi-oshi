@@ -1,4 +1,4 @@
-const CACHE_NAME = 'nogi-oshi-pwa-v20261227-final5';
+const CACHE_NAME = 'nogi-oshi-pwa-v20261230-pilgrimage1';
 const SHELL_ASSETS = [
   './',
   './index.html',
@@ -6,6 +6,8 @@ const SHELL_ASSETS = [
   './data.js',
   './catalog.js',
   './variety_episodes.js',
+  './pilgrimage_data.js',
+  './pilgrimage.js',
   './app.js',
   './manifest.json',
   './icon.svg',

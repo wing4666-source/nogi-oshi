@@ -1,7 +1,7 @@
 // NOGI OSHI v1.0 - 乃木坂46 推し活アプリ（完成版）
 // 実時刻連動・継続番組の放送日自動延長・全カテゴリCRUD・JSONバックアップ＆復元・オフライン対応PWA
 
-const APP_VERSION = 'v1.0';
+const APP_VERSION = 'v1.1 聖地巡礼';
 const STORAGE_KEY = 'nogi_oshi_app_v4';
 const SAMPLE_IDS = new Set(['mg-sample-1', 'mg-sample-2', 'gd-1', 'gd-2', 'gd-3', 'gd-4', 'ex-1', 'ex-2']);
 
@@ -63,6 +63,7 @@ const defaultState = {
   goodsFilter: 'all',
   expenseList: null, // 初回のみ DEFAULT_EXPENSES で初期化
   expenseCatFilter: 'all',
+  pilgrimage: { visited: {} },
   pwaBannerDismissed: false
 };
 
@@ -95,6 +96,8 @@ function normalizeLoadedState(parsed) {
   if (!Array.isArray(merged.meguriList)) merged.meguriList = structuredClone(DEFAULT_MEGURI);
   if (!Array.isArray(merged.goodsList)) merged.goodsList = structuredClone(DEFAULT_GOODS);
   if (!Array.isArray(merged.expenseList)) merged.expenseList = structuredClone(DEFAULT_EXPENSES);
+  if (!merged.pilgrimage || typeof merged.pilgrimage !== 'object' || Array.isArray(merged.pilgrimage)) merged.pilgrimage = { visited: {} };
+  if (!merged.pilgrimage.visited || typeof merged.pilgrimage.visited !== 'object' || Array.isArray(merged.pilgrimage.visited)) merged.pilgrimage.visited = {};
   return merged;
 }
 
@@ -2387,7 +2390,7 @@ function renderSettingsModal() {
     <div class="settings-section">
       <h4 class="settings-section-title">💾 データバックアップ（JSONエクスポート）</h4>
       <p class="settings-section-desc">
-        機種変更やブラウザのキャッシュ消去に備えて、推しメン・予定・チケット・視聴履歴・ミーグリ・グッズ・収支をすべてJSONで保存できます。
+        機種変更やブラウザのキャッシュ消去に備えて、推しメン・予定・チケット・視聴履歴・ミーグリ・グッズ・収支・聖地巡礼の訪問記録（日付・評価・メモ）をすべてJSONで保存できます。※聖地の写真は端末内（IndexedDB）に保存され、JSONには含まれません。
       </p>
       <div style="display:grid;grid-template-columns:1fr 1fr;gap:8px;">
         <button class="btn btn-primary btn-sm" onclick="downloadBackupJson()">⬇ JSONを保存</button>
@@ -2585,6 +2588,7 @@ function handleResetAllData() {
   resetConfirmArmed = false;
   appState = normalizeLoadedState(null);
   saveState();
+  if (typeof window.plResetPilgrimagePhotos === 'function') window.plResetPilgrimagePhotos();
   closeModal('settingsModal');
   renderAll();
   showToast('保存データを初期状態にリセットしました');
@@ -3432,6 +3436,7 @@ function renderAll() {
   if (appState.activeTab === 'tickets') renderTicketsTab();
   if (appState.activeTab === 'media') renderMediaTab();
   if (appState.activeTab === 'oshikatsu') renderOshikatsuTab();
+  if (appState.activeTab === 'pilgrimage' && typeof renderPilgrimageTab === 'function') renderPilgrimageTab();
 }
 
 setInterval(() => {
