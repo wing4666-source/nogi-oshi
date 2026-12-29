@@ -1,4 +1,4 @@
-const CACHE_NAME = 'nogi-oshi-pwa-v20261230-pilgrimage2';
+const CACHE_NAME = 'nogi-oshi-pwa-v20261230-pilgrimage3';
 const SHELL_ASSETS = [
   './',
   './index.html',
